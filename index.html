@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>医院微信公众号 - 原型图</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --primary:#07C160;--primary-light:#E8F8EF;--primary-dark:#06AD56;
+  --blue:#1989FA;--blue-light:#E8F4FF;
+  --orange:#FF9500;--orange-light:#FFF5E6;
+  --red:#FA5151;--red-light:#FFEDED;
+  --bg:#F5F5F5;--white:#FFFFFF;--text:#333333;--text2:#666666;--text3:#999999;
+  --border:#E5E5E5;--shadow:0 2px 12px rgba(0,0,0,0.08);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue','PingFang SC','Microsoft YaHei',sans-serif;font-size:14px;color:var(--text);background:var(--bg);max-width:430px;margin:0 auto;min-height:100vh;position:relative;overflow-x:hidden}
+
+/* Status Bar */
+.status-bar{height:44px;background:var(--primary);display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:600;position:sticky;top:0;z-index:100}
+.status-bar .back{position:absolute;left:12px;font-size:20px;cursor:pointer;padding:4px 8px}
+.status-bar .home-btn{position:absolute;right:12px;font-size:18px;cursor:pointer;padding:4px 8px}
+
+/* Pages */
+.page{display:none;padding-bottom:70px}
+.page.active{display:block}
+
+/* Home Page */
+.home-header{background:linear-gradient(135deg,var(--primary),#04A34A);padding:20px 16px 30px;color:#fff;position:relative}
+.home-header .hospital-name{font-size:20px;font-weight:700;margin-bottom:4px}
+.home-header .hospital-desc{font-size:12px;opacity:0.8}
+.home-header .search-bar{margin-top:16px;background:rgba(255,255,255,0.2);border-radius:20px;padding:8px 16px;display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
+.search-bar input{background:none;border:none;color:#fff;font-size:13px;flex:1;outline:none}
+.search-bar input::placeholder{color:rgba(255,255,255,0.7)}
+
+/* Banner */
+.banner{margin:-20px 16px 16px;border-radius:12px;overflow:hidden;position:relative;height:140px;background:linear-gradient(135deg,#667eea,#764ba2);box-shadow:var(--shadow)}
+.banner .slides{display:flex;transition:transform 0.3s;height:100%}
+.banner .slide{min-width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#fff;padding:20px}
+.banner .slide:nth-child(1){background:linear-gradient(135deg,#667eea,#764ba2)}
+.banner .slide:nth-child(2){background:linear-gradient(135deg,#f093fb,#f5576c)}
+.banner .slide:nth-child(3){background:linear-gradient(135deg,#4facfe,#00f2fe)}
+.banner .slide h3{font-size:18px;margin-bottom:6px}
+.banner .slide p{font-size:12px;opacity:0.9}
+.banner-dots{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+.banner-dots span{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,0.5)}
+.banner-dots span.active{width:18px;background:#fff}
+
+/* Quick Menu */
+.quick-menu{background:#fff;margin:0 16px 12px;border-radius:12px;padding:20px 12px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px 0;box-shadow:var(--shadow)}
+.menu-item{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+.menu-item .icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.menu-item .label{font-size:12px;color:var(--text2)}
+.icon-green{background:var(--primary-light);color:var(--primary)}
+.icon-blue{background:var(--blue-light);color:var(--blue)}
+.icon-orange{background:var(--orange-light);color:var(--orange)}
+.icon-red{background:var(--red-light);color:var(--red)}
+
+/* Section */
+.section{margin:0 16px 12px}
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.section-header h3{font-size:16px;font-weight:600}
+.section-header .more{font-size:12px;color:var(--text3);cursor:pointer}
+
+/* Card */
+.card{background:#fff;border-radius:12px;padding:16px;box-shadow:var(--shadow);margin-bottom:12px}
+.card-title{font-size:15px;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.card-title .tag{font-size:10px;padding:2px 6px;border-radius:4px;font-weight:400}
+.tag-green{background:var(--primary-light);color:var(--primary)}
+.tag-blue{background:var(--blue-light);color:var(--blue)}
+.tag-orange{background:var(--orange-light);color:var(--orange)}
+.tag-red{background:var(--red-light);color:var(--red)}
+
+/* Visit Flow */
+.visit-flow{background:#fff;margin:0 16px 12px;border-radius:12px;padding:16px;box-shadow:var(--shadow)}
+.flow-title{font-size:15px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.flow-steps{display:flex;justify-content:space-between;position:relative;padding:0 8px}
+.flow-steps::before{content:'';position:absolute;top:20px;left:40px;right:40px;height:2px;background:var(--border)}
+.flow-step{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;z-index:1}
+.flow-step .step-icon{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;background:var(--primary-light);color:var(--primary)}
+.flow-step .step-icon.done{background:var(--primary);color:#fff}
+.flow-step .step-icon.current{background:var(--blue);color:#fff;box-shadow:0 0 0 4px rgba(25,137,250,0.2)}
+.flow-step .step-label{font-size:11px;color:var(--text2);white-space:nowrap}
+.flow-step .step-label.done{color:var(--primary)}
+.flow-step .step-label.current{color:var(--blue);font-weight:600}
+
+/* News */
+.news-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.news-item:last-child{border:none}
+.news-item .news-img{width:80px;height:60px;border-radius:8px;background:linear-gradient(135deg,#e0e0e0,#bdbdbd);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:24px}
+.news-item .news-content{flex:1}
+.news-item .news-title{font-size:14px;font-weight:500;margin-bottom:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.news-item .news-meta{font-size:11px;color:var(--text3)}
+
+/* List */
+.list-item{display:flex;align-items:center;padding:14px 16px;background:#fff;border-bottom:1px solid var(--border);cursor:pointer}
+.list-item:active{background:#f9f9f9}
+.list-item .item-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-right:12px;flex-shrink:0}
+.list-item .item-content{flex:1}
+.list-item .item-title{font-size:15px;font-weight:500}
+.list-item .item-desc{font-size:12px;color:var(--text3);margin-top:2px}
+.list-item .item-arrow{color:var(--text3);font-size:16px}
+
+/* Tab Bar */
+.tab-bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#fff;display:flex;border-top:1px solid var(--border);z-index:100;padding-bottom:env(safe-area-inset-bottom)}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;padding:6px 0;cursor:pointer;transition:color 0.2s}
+.tab-item .tab-icon{font-size:22px;margin-bottom:2px}
+.tab-item .tab-label{font-size:10px}
+.tab-item.active{color:var(--primary)}
+.tab-item:not(.active){color:var(--text3)}
+
+/* Sub Page Common */
+.sub-header{background:var(--primary);padding:12px 16px;display:flex;align-items:center;color:#fff;position:sticky;top:0;z-index:100}
+.sub-header .back-btn{font-size:20px;cursor:pointer;padding:4px 8px 4px 0}
+.sub-header .header-title{font-size:17px;font-weight:600;flex:1;text-align:center;margin-right:28px}
+
+/* Form */
+.form-group{background:#fff;padding:0 16px;margin-bottom:1px}
+.form-item{display:flex;align-items:center;padding:14px 0;border-bottom:1px solid var(--border);font-size:14px}
+.form-item:last-child{border:none}
+.form-item .form-label{width:80px;color:var(--text2);flex-shrink:0}
+.form-item .form-input{flex:1;border:none;outline:none;font-size:14px;color:var(--text);text-align:right}
+.form-item .form-input::placeholder{color:var(--text3)}
+.form-item .required{color:var(--red);margin-right:2px}
+
+/* Button */
+.btn{display:block;width:calc(100% - 32px);margin:20px auto;padding:12px;border-radius:8px;text-align:center;font-size:16px;font-weight:600;border:none;cursor:pointer}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:active{background:var(--primary-dark)}
+.btn-outline{background:#fff;color:var(--primary);border:1px solid var(--primary)}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-small{display:inline-block;width:auto;padding:6px 16px;font-size:13px;margin:4px}
+
+/* Badge */
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:500}
+.badge-green{background:var(--primary-light);color:var(--primary)}
+.badge-blue{background:var(--blue-light);color:var(--blue)}
+.badge-orange{background:var(--orange-light);color:var(--orange)}
+.badge-red{background:var(--red-light);color:var(--red)}
+.badge-gray{background:#F0F0F0;color:var(--text3)}
+
+/* Doctor Card */
+.doctor-card{background:#fff;border-radius:12px;padding:16px;margin:0 16px 12px;box-shadow:var(--shadow);display:flex;gap:12px}
+.doctor-avatar{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--primary-light),var(--blue-light));display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
+.doctor-info{flex:1}
+.doctor-name{font-size:16px;font-weight:600}
+.doctor-title{font-size:12px;color:var(--text3);margin-top:2px}
+.doctor-dept{font-size:12px;color:var(--blue);margin-top:4px}
+.doctor-schedule{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+
+/* Time Slots */
+.time-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:16px;background:#fff;margin:0 16px 12px;border-radius:12px}
+.time-slot{padding:10px;text-align:center;border-radius:8px;border:1px solid var(--border);font-size:13px;cursor:pointer}
+.time-slot.available{border-color:var(--primary);color:var(--primary)}
+.time-slot.full{background:#F5F5F5;color:var(--text3);border-color:#F0F0F0}
+.time-slot.selected{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+/* Date Selector */
+.date-selector{display:flex;gap:8px;padding:12px 16px;overflow-x:auto;background:#fff}
+.date-selector::-webkit-scrollbar{display:none}
+.date-item{min-width:56px;text-align:center;padding:8px 4px;border-radius:8px;cursor:pointer;flex-shrink:0}
+.date-item .day{font-size:12px;color:var(--text3)}
+.date-item .date{font-size:18px;font-weight:600;margin-top:4px}
+.date-item .status{font-size:10px;margin-top:4px}
+.date-item.active{background:var(--primary);color:#fff}
+.date-item.active .day,.date-item.active .date,.date-item.active .status{color:#fff}
+
+/* Order Card */
+.order-card{background:#fff;border-radius:12px;padding:16px;margin:0 16px 12px;box-shadow:var(--shadow)}
+.order-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.order-status{font-size:14px;font-weight:600}
+.order-date{font-size:12px;color:var(--text3)}
+.order-info{display:flex;flex-direction:column;gap:8px}
+.order-row{display:flex;justify-content:space-between;font-size:13px}
+.order-row .label{color:var(--text2)}
+.order-row .value{font-weight:500}
+.order-footer{display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);justify-content:flex-end}
+
+/* Message List */
+.msg-item{display:flex;gap:12px;padding:14px 16px;background:#fff;border-bottom:1px solid var(--border);cursor:pointer}
+.msg-item .msg-icon{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.msg-item .msg-content{flex:1}
+.msg-item .msg-title{font-size:14px;font-weight:500;display:flex;justify-content:space-between}
+.msg-item .msg-time{font-size:11px;color:var(--text3)}
+.msg-item .msg-text{font-size:12px;color:var(--text3);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Report Card */
+.report-card{background:#fff;border-radius:12px;padding:16px;margin:0 16px 12px;box-shadow:var(--shadow)}
+.report-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.report-type{font-size:15px;font-weight:600}
+.report-status{font-size:12px}
+.report-items{display:flex;flex-direction:column;gap:6px}
+.report-row{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px dashed var(--border)}
+.report-row:last-child{border:none}
+.report-row .abnormal{color:var(--red);font-weight:600}
+.report-row .normal{color:var(--primary)}
+
+/* Satisfaction Stars */
+.stars{display:flex;gap:8px;margin:12px 0}
+.star{font-size:28px;cursor:pointer;color:#DDD}
+.star.active{color:#FFB800}
+
+/* Payment */
+.payment-amount{text-align:center;padding:30px 16px;background:#fff}
+.payment-amount .amount-label{font-size:14px;color:var(--text2)}
+.payment-amount .amount-value{font-size:36px;font-weight:700;color:var(--red);margin-top:8px}
+.payment-amount .amount-value small{font-size:16px}
+.payment-methods{background:#fff;margin-top:12px;padding:0 16px}
+.payment-method{display:flex;align-items:center;padding:14px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.payment-method .method-icon{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-right:12px}
+.payment-method .method-name{flex:1;font-size:14px}
+.payment-method .method-check{width:20px;height:20px;border-radius:50%;border:2px solid var(--border)}
+.payment-method .method-check.selected{border-color:var(--primary);background:var(--primary)}
+
+/* Health Card */
+.health-card{background:linear-gradient(135deg,#1989FA,#4facfe);border-radius:16px;padding:20px;margin:16px;color:#fff;box-shadow:0 4px 16px rgba(25,137,250,0.3)}
+.health-card .card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.health-card .card-name{font-size:18px;font-weight:700}
+.health-card .card-type{font-size:11px;background:rgba(255,255,255,0.2);padding:2px 8px;border-radius:10px}
+.health-card .card-info{display:flex;flex-direction:column;gap:6px;font-size:13px;opacity:0.9}
+.health-card .card-qr{width:80px;height:80px;background:rgba(255,255,255,0.2);border-radius:8px;margin:16px auto 0;display:flex;align-items:center;justify-content:center;font-size:12px}
+
+/* Inpatient */
+.inpatient-summary{background:#fff;border-radius:12px;padding:16px;margin:16px;box-shadow:var(--shadow)}
+.summary-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px}
+.summary-row:last-child{border:none}
+.summary-row .s-label{color:var(--text2)}
+.summary-row .s-value{font-weight:500}
+
+/* Fee Detail */
+.fee-item{display:flex;justify-content:space-between;padding:12px 16px;background:#fff;border-bottom:1px solid var(--border);font-size:13px}
+.fee-item .fee-name{flex:1}
+.fee-item .fee-amount{font-weight:500;margin-left:12px}
+.fee-item .fee-date{color:var(--text3);font-size:12px;margin-left:12px;width:80px;text-align:right}
+
+/* Admin Dashboard */
+.admin-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:16px}
+.stat-card{background:#fff;border-radius:12px;padding:16px;box-shadow:var(--shadow)}
+.stat-card .stat-label{font-size:12px;color:var(--text3);margin-bottom:4px}
+.stat-card .stat-value{font-size:24px;font-weight:700}
+.stat-card .stat-change{font-size:11px;margin-top:4px}
+.stat-card .stat-change.up{color:var(--primary)}
+.stat-card .stat-change.down{color:var(--red)}
+
+/* Chart placeholder */
+.chart-area{background:#fff;border-radius:12px;padding:16px;margin:0 16px 12px;box-shadow:var(--shadow)}
+.chart-placeholder{height:200px;background:linear-gradient(180deg,#f8f9fa,#e9ecef);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--text3);font-size:13px}
+
+/* Toggle */
+.toggle{width:44px;height:24px;border-radius:12px;background:#DDD;position:relative;cursor:pointer;transition:background 0.3s}
+.toggle.on{background:var(--primary)}
+.toggle::after{content:'';position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left 0.3s;box-shadow:0 1px 3px rgba(0,0,0,0.2)}
+.toggle.on::after{left:22px}
+
+/* Notice */
+.notice-bar{background:var(--orange-light);padding:8px 16px;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--orange)}
+.notice-bar .notice-icon{font-size:16px}
+
+/* Empty State */
+.empty-state{text-align:center;padding:60px 20px;color:var(--text3)}
+.empty-state .empty-icon{font-size:64px;margin-bottom:16px}
+.empty-state .empty-text{font-size:14px}
+
+/* QR Scanner */
+.scanner-area{width:200px;height:200px;border:2px solid var(--primary);border-radius:16px;margin:40px auto;position:relative;display:flex;align-items:center;justify-content:center}
+.scanner-area .scan-line{position:absolute;top:0;left:10%;width:80%;height:2px;background:var(--primary);animation:scan 2s linear infinite}
+@keyframes scan{0%{top:5%}100%{top:95%}}
+.scanner-corners::before,.scanner-corners::after,.scanner-corners .corner-bl::before,.scanner-corners .corner-br::before{content:'';position:absolute;width:20px;height:20px;border-color:var(--primary);border-style:solid}
+.scanner-corners::before{top:-2px;left:-2px;border-width:3px 0 0 3px;border-radius:4px 0 0 0}
+.scanner-corners::after{top:-2px;right:-2px;border-width:3px 3px 0 0;border-radius:0 4px 0 0}
+
+/* Sitemap Nav */
+.sitemap{background:#fff;margin:16px;border-radius:12px;padding:20px;box-shadow:var(--shadow)}
+.sitemap h3{font-size:16px;font-weight:600;margin-bottom:16px;text-align:center}
+.sitemap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.sitemap-item{padding:12px 8px;text-align:center;border-radius:10px;background:var(--bg);cursor:pointer;font-size:12px;transition:all 0.2s}
+.sitemap-item:active{transform:scale(0.95)}
+.sitemap-item .sm-icon{font-size:24px;margin-bottom:6px}
+.sitemap-item .sm-label{color:var(--text2)}
+
+/* Page Transition */
+.page{animation:fadeIn 0.2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:translateX(0)}}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:0}
+
+/* Modal */
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:200;display:none;align-items:flex-end;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal-content{background:#fff;border-radius:16px 16px 0 0;padding:20px;width:100%;max-width:430px;max-height:70vh;overflow-y:auto}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.modal-header h3{font-size:16px;font-weight:600}
+.modal-close{font-size:20px;cursor:pointer;color:var(--text3)}
+
+/* Evaluation */
+.eval-item{padding:12px 0;border-bottom:1px solid var(--border)}
+.eval-item:last-child{border:none}
+.eval-label{font-size:14px;margin-bottom:8px}
+.eval-options{display:flex;gap:8px;flex-wrap:wrap}
+.eval-option{padding:6px 16px;border-radius:20px;border:1px solid var(--border);font-size:13px;cursor:pointer}
+.eval-option.selected{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+/* Dept List */
+.dept-group{margin-bottom:1px}
+.dept-group-title{padding:10px 16px;background:#F8F8F8;font-size:13px;color:var(--text3);font-weight:600}
+.dept-item{display:flex;align-items:center;padding:14px 16px;background:#fff;border-bottom:1px solid var(--border);cursor:pointer}
+.dept-item .dept-name{flex:1;font-size:14px}
+.dept-item .dept-arrow{color:var(--text3);font-size:14px}
+</style>
+</head>
+<body>
+
+<!-- ==================== 首页 ==================== -->
+<div class="page active" id="page-home">
+  <div class="home-header">
+    <div class="hospital-name">XX市人民医院</div>
+    <div class="hospital-desc">三级甲等综合医院 · 互联网医院</div>
+    <div class="search-bar">
+      <span>🔍</span>
+      <input type="text" placeholder="搜索科室、医生、疾病">
+    </div>
+  </div>
+
+  <!-- 轮播图 -->
+  <div class="banner" id="banner">
+    <div class="slides" id="bannerSlides">
+      <div class="slide"><div><h3>智慧医疗 健康生活</h3><p>在线预约挂号 · 诊间支付 · 报告查询</p></div></div>
+      <div class="slide"><div><h3>电子健康卡</h3><p>一码通行 无卡就医 扫码即办</p></div></div>
+      <div class="slide"><div><h3>医保在线支付</h3><p>支持医保电子凭证 移动支付更便捷</p></div></div>
+    </div>
+    <div class="banner-dots"><span class="active"></span><span></span><span></span></div>
+  </div>
+
+  <!-- 快捷菜单 -->
+  <div class="quick-menu">
+    <div class="menu-item" onclick="showPage('page-register')">
+      <div class="icon icon-green">🪪</div>
+      <div class="label">在线建卡</div>
+    </div>
+    <div class="menu-item" onclick="showPage('page-appointment')">
+      <div class="icon icon-blue">📅</div>
+      <div class="label">预约挂号</div>
+    </div>
+    <div class="menu-item" onclick="showPage('page-today-reg')">
+      <div class="icon icon-orange">📋</div>
+      <div class="label">当天挂号</div>
+    </div>
+    <div class="menu-item" onclick="showPage('page-my-reg')">
+      <div class="icon icon-green">🎫</div>
+      <div class="label">我的挂号</div>
+    </div>
+    <div class="menu-item" onclick="showPage('page-health-card')">
+      <div class="icon icon-blue">💳</div>
+      <div class="label">电子健康卡</div>
+    </div>
+    <div class="menu-item" onclick="showPage('page-payment')">
+      <div class="icon icon-orange">💰</div>
+      <div class="label">诊间支付</div>
+    </div>
+    <div class="menu-item" onclick="showPage('page-report')">
+      <div class="icon icon-green">📊</div>
+      <div class="label">报告查询</div>
+    </div>
+    <div class="menu-item" onclick="showPage('page-visit-flow')">
+      <div class="icon icon-blue">🔄</div>
+      <div class="label">就诊全流程</div>
+    </div>
+  </div>
+
+  <!-- 就诊全流程 -->
+  <div class="section">
+    <div class="section-header">
+      <h3>🏥 就诊全流程</h3>
+      <span class="more" onclick="showPage('page-visit-flow')">查看全部 ›</span>
+    </div>
+  </div>
+  <div class="visit-flow">
+    <div class="flow-steps">
+      <div class="flow-step"><div class="step-icon done">✓</div><div class="step-label done">挂号</div></div>
+      <div class="flow-step"><div class="step-icon current">⏳</div><div class="step-label current">候诊</div></div>
+      <div class="flow-step"><div class="step-icon">💳</div><div class="step-label">缴费</div></div>
+      <div class="flow-step"><div class="step-icon">📍</div><div class="step-label">指引</div></div>
+      <div class="flow-step"><div class="step-icon">💊</div><div class="step-label">取药</div></div>
+    </div>
+  </div>
+
+  <!-- 健康资讯 -->
+  <div class="section">
+    <div class="section-header">
+      <h3>📰 健康资讯</h3>
+      <span class="more" onclick="showPage('page-news')">更多 ›</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="news-item">
+      <div class="news-img">🏥</div>
+      <div class="news-content">
+        <div class="news-title">我院成功开展首例机器人辅助微创手术</div>
+        <div class="news-meta">2026-06-08 · 医院动态</div>
+      </div>
+    </div>
+    <div class="news-item">
+      <div class="news-img">🩺</div>
+      <div class="news-content">
+        <div class="news-title">夏季高温天气，这些防暑降温知识请收好</div>
+        <div class="news-meta">2026-06-07 · 健康科普</div>
+      </div>
+    </div>
+    <div class="news-item">
+      <div class="news-img">💊</div>
+      <div class="news-content">
+        <div class="news-title">关于调整门诊作息时间的通知</div>
+        <div class="news-meta">2026-06-06 · 通知公告</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 医院简介入口 -->
+  <div class="card" onclick="showPage('page-about')" style="cursor:pointer">
+    <div class="card-title">🏥 医院简介 <span class="tag tag-green">三甲医院</span></div>
+    <div style="font-size:13px;color:var(--text2);line-height:1.6">XX市人民医院始建于1950年，是一所集医疗、教学、科研、预防、保健、康复为一体的三级甲等综合医院...</div>
+  </div>
+
+  <div style="height:20px"></div>
+</div>
+
+<!-- ==================== 电子健康卡 ==================== -->
+<div class="page" id="page-health-card">
+  <div class="sub-header">
+    <span class="back-btn" onclick="goHome()">‹</span>
+    <span class="header-title">电子健康卡</span>
+  </div>
+  <div class="health-card">
+    <div class="card-header">
+      <div class="card-name">张**</div>
+      <div class="card-type">电子健康卡</div>
+    </div>
+    <div class="card-info">
+      <div>身份证号：4403****1234</div>
+      <div>就诊卡号：M20260001</div>
+      <div>卡状态：<span style="color:#7FFF00">正常</span></div>
+    </div>
+    <div class="card-qr">二维码</div>
+    <div style="text-align:center;font-size:11px;margin-top:6px;opacity:0.7">就诊时出示此二维码</div>
+  </div>
+
+  <div class="card" style="margin:0 16px 12px">
+    <div class="card-title">就诊人管理</div>
+    <div class="list-item" style="padding:10px 0;border:none;margin:0">
+      <div class="item-icon icon-blue" style="margin-right:12px">👤</div>
+      <div class="item-content">
+        <div class="item-title">张** <span class="badge badge-green">默认</span></div>
+        <div class="item-desc">4403****1234</div>
+      </div>
+      <div class="item-arrow">›</div>
+    </div>
+    <div class="list-item" style="padding:10px 0;border:none;margin:0">
+      <div class="item-icon icon-green" style="margin-right:12px">👶</div>
+      <div class="item-content">
+        <div class="item-title">张小明（儿童）</div>
+        <div class="item-desc">4403****5678</div>
+      </div>
+      <div class="item-arrow">›</div>
+    </div>
+  </div>
+
+  <div class="btn btn-primary" onclick="showPage('page-register')">+ 添加就诊人</div>
+  <div class="btn btn-outline" onclick="showPage('page-face-register')">人脸识别建卡</div>
+</div>
+
+<!-- ==================== 在线建卡 ==================== -->
+<div class="page" id="page-register">
+  <div class="sub-header">
+    <span class="back-btn" onclick="goBack()">‹</span>
+    <span class="header-title">在线建卡</span>
+  </div>
+
+  <div style="padding:16px">
+    <div style="display:flex;gap:12px;margin-bottom:20px">
+      <div class="btn btn-primary btn-small" style="flex:1;background:var(--primary)">成人建卡</div>
+      <div class="btn btn-outline btn-small" style="flex:1">儿童建卡</div>
+    </div>
+  </div>
+
+  <div class="notice-bar">
+    <span class="notice-icon">⚠️</span>
+    <span>请确保填写信息真实有效，落实国家实名制就医政策</span>
+  </div>
+
+  <div style="height:12px"></div>
+  <div class="form-group">
+    <div class="form-item">
+      <span class="form-label"><span class="required">*</span>姓名</span>
+      <input class="form-input" placeholder="请输入真实姓名">
+    </div>
+    <div class="form-item">
+      <span class="form-label"><span class="required">*</span>身份证号</span>
+      <input class="form-input" placeholder="请输入身份证号码">
+    </div>
+    <div class="form-item">
+      <span class="form-label"><span class="required">*</span>手机号码</span>
+      <input class="form-input" placeholder="请输入手机号码" type="tel">
+    </div>
+    <div class="form-item">
+      <span class="form-label"><span class="required">*</span>验证码</span>
+      <div style="flex:1;display:flex;justify-content:flex-end;align-items:center;gap:8px">
+        <input class="form-input" placeholder="请输入验证码" style="text-align:right">
+        <span style="color:var(--blue);font-size:13px;cursor:pointer;white-space:nowrap">获取验证码</span>
+      </div>
+    </div>
+    <div class="form-item">
+      <span class="form-label">家庭住址</span>
+      <input class="form-input" placeholder="请输入住址（选填）">
+    </div>
+    <div class="form-item">
+      <span class="form-label">过敏史</span>
+      <input class="form-input" placeholder="请输入过敏史（选填）">
+    </div>
+  </div>
+
+  <div class="btn btn-primary">提交建卡</div>
+  <div style="text-align:center;font-size:12px;color:var(--text3);margin-top:8px">每个微信号最多绑定5个就诊人</div>
+</div>
+
+<!-- ==================== 人脸识别建卡 ==================== -->
+<div class="page" id="page-face-register">
+  <div class="sub-header">
+    <span class="back-btn" onclick="goBack()">‹</span>
+    <span class="header-title">人脸识别建卡</span>
+  </div>
+  <div style="padding:20px;text-align:center">
+    <div style="font-size:14px;color:var(--text2);margin-bottom:8px">请将面部对准框内，保持光线充足</div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:20px">系统将进行活体检测以确保本人操作</div>
+    <div class="scanner-area" style="margin:0 auto 20px;border-radius:50%;width:180px;height:180px">
+      <div class="scan-line"></div>
+      <span style="font-size:48px">👤</span>
+    </div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:20px;line-height:1.8">
+      不支持老人、儿童、军人、警察、政府官员<br>等特殊群体人脸核身
+    </div>
+    <div class="btn btn-primary" style="width:200px">开始识别</div>
+  </div>
+</div>
+
+<!-- ==================== 预约挂号 ==================== -->
+<div class="page" id="page-appointment">
+  <div class="sub-header">
+    <span class="back-btn" onclick="goHome()">‹</span>
+    <span class="header-title">预约挂号</span>
+  </div>
+
+  <!-- 就诊人选择 -->
+  <div style="background:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)">
+    <div style="display:flex;align-items:center;gap:8px">
+      <span style="font-size:14px">就诊人：</span>
+      <span style="font-weight:600">张**</span>
+    </div>
+    <span style="color:var(--blue);font-size:13px;cursor:pointer">切换 ›</span>
+  </div>
+
+  <!-- 科室列表 -->
+  <div class="dept-group">
+    <div class="dept-group-title">— 内科 —</div>
+    <div class="dept-item" onclick="showPage('page-doctor-list')">
+      <span class="dept-name">心血管内科</span><span class="dept-arrow">›</span>
+    </div>
+    <div class="dept-item" onclick="showPage('page-doctor-list')">
+      <span class="dept-name">呼吸内科</span><span class="dept-arrow">›</span>
+    </div>
+    <div class="dept-item" onclick="showPage('page-doctor-list')">
+      <span class="dept-name">消化内科</span><span class="dept-arrow">›</span>
+    </div>
+    <div class="dept-item" onclick="showPage('page-doctor-list')">
+      <span class="dept-name">神经内科</span><span class="dept-arrow">›</span>
+    </div>
+  </div>
+  <div class="dept-group">
+    <div class="dept-group-title">— 外科 —</div>
+    <div class="dept-item" onclick="showPage('page-doctor-list')">
+      <span class="dept-name">普通外科</span><span class="dept-arrow">›</span>
+    </div>
+    <div class="dept-item" onclick="showPage('page-doctor-list')">
+      <span class="dept-name">骨科</span><span class="dept-arrow">›</span>
+    </div>
+    <div class="dept-item" onclick="showPage('page-doctor-list')">
+      <span class="dept-name">泌尿外科</span><span class="dept-arrow">›</span>
+    </div>
+  </div>
+  <div class="dept-group">
+    <div class="dept-group-title">— 专科 —</div>
+    <div class="dept-item" onclick="showPage('page-doctor-list')">
+      <span class="dept-name">妇产科</span><span class="dept-arrow">›</span>
+    </div>
+    <div class="dept-item" onclick="showPage('page-doctor-list')">
+      <span class="dept-name">儿科</span><span class="dept-arrow">›</span>
+    </div>
+    <div class="dept-item" onclick="showPage('page-doctor-list')">
+      <span class="dept-name">眼科</span><span class="dept-arrow">›</span>
+    </div>
+    <div class="dept-item" onclick="showPage('page-doctor-list')">
+      <span class="dept-name">口腔科</span><span class="dept-arrow">›</span>
+    </div>
+    <div class="dept-item" onclick="showPage('page-doctor-list')">
+      <span class="dept-name">皮肤科</span><span class="dept-arrow">›</span>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 医生列表 ==================== -->
+<div class="page" id="page-doctor-list">
+  <div class="sub-header">
+    <span class="back-btn" onclick="goBack()">‹</span>
+    <span class="header-title">心血管内科</span>
+  </div>
+
+  <div class="doctor-card">
+    <div class="doctor-avatar">👨‍⚕️</div>
+    <div class="doctor-info">
+      <div class="doctor-name">王** 主任医师</div>
+      <div class="doctor-title">心血管内科 · 从医28年</div>
+      <div class="doctor-dept">擅长：冠心病、高血压、心律失常</div>
+      <div class="doctor-schedule">
+        <span class="badge badge-green">周一上午</span>
+        <span class="badge badge-green">周三上午</span>
+        <span class="badge badge-orange">周五下午</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="doctor-card">
+    <div class="doctor-avatar">👩‍⚕️</div>
+    <div class="doctor-info">
+      <div class="doctor-name">李** 副主任医师</div>
+      <div class="doctor-title">心血管内科 · 从医15年</div>
+      <div class="doctor-dept">擅长：心力衰竭、心肌病</div>
+      <div class="doctor-schedule">
+        <span class="badge badge-green">周二全天</span>
+        <span class="badge badge-green">周四上午</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="doctor-card">
+    <div class="doctor-avatar">👨‍⚕️</div>
+    <div class="doctor-info">
+      <div class="doctor-name">陈** 主治医师</div>
+      <div class="doctor-title">心血管内科 · 从医8年</div>
+      <div class="doctor-dept">擅长：高血压、高血脂</div>
+      <div class="doctor-schedule">
+        <span class="badge badge-green">周一至周五全天</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 选择日期和号源 ==================== -->
+<div class="page" id="page-time-select">
+  <div class="sub-header">
+    <span class="back-btn" onclick="goBack()">‹</span>
+    <span class="header-title">选择就诊时间</span>
+  </div>
+
+  <div style="padding:12px 16px;font-size:14px;font-weight:600">王** 主任医师 · 心血管内科</div>
+
+  <div class="date-selector">
+    <div class="date-item">
+      <div class="day">今天</div><div class="date">09</div><div class="status" style="color:var(--red)">约满</div>
+    </div>
+    <div class="date-item">
+      <div class="day">周二</div><div class="date">10</div><div class="status" style="color:var(--primary)">有号</div>
+    </div>
+    <div class="date-item active">
+      <div class="day">周三</div><div class="date">11</div><div class="status">有号</div>
+    </div>
+    <div class="date-item">
+      <div class="day">周四</div><div class="date">12</div><div class="status" style="color:var(--primary)">有号</div>
+    </div>
+    <div class="date-item">
+      <div class="day">周五</div><div class="date">13</div><div class="status" style="color:var(--orange)">少量</div>
+    </div>
+    <div class="date-item">
+      <div class="day">周六</div><div class="date">14</div><div class="status" style="color:var(--text3)">无排班</div>
+    </div>
+    <div class="date-item">
+      <div class="day">周日</div><div class="date">15</div><div class="status" style="color:var(--text3)">无排班</div>
+    </div>
+  </div>
+
+  <div style="padding:12px 16px;font-size:14px;font-weight:600">上午</div>
+  <div class="time-slots">
+    <div class="time-slot full">08:00<br><span style="font-size:10px">约满</span></div>
+    <div class="time-slot available">08:30<br><span style="font-size:10px">余3</span></div>
+    <div class="time-slot selected">09:00<br><span style="font-size:10px">余5</span></div>
+    <div class="time-slot available">09:30<br><span style="font-size:10px">余8</span></div>
+    <div class="time-slot available">10:00<br><span style="font-size:10px">余10</span></div>
+    <div class="time-slot available">10:30<br><span style="font-size:10px">余6</span></div>
+  </div>
+
+  <div style="padding:12px 16px;font-size:14px;font-weight:600">下午</div>
+  <div class="time-slots">
+    <div class="time-slot available">14:00<br><span style="font-size:10px">余12</span></div>
+    <div class="time-slot available">14:30<br><span style="font-size:10px">余15</span></div>
+    <div class="time-slot available">15:00<br><span style="font-size:10px">余10</span></div>
+    <div class="time-slot full">15:30<br><span style="font-size:10px">约满</span></div>
+    <div class="time-slot available">16:00<br><span style="font-size:10px">余8</span></div>
+    <div class="time-slot available">16:30<br><span style="font-size:10px">余5</span></div>
+  </div>
+
+  <div class="btn btn-primary" onclick="showPage('page-confirm-reg')">确认预约</div>
+</div>
+
+<!-- ==================== 确认预约 ==================== -->
+<div class="page" id="page-confirm-reg">
+  <div class="sub-header">
+    <span class="back-btn" onclick="goBack()">‹</span>
+    <span class="header-title">确认预约</span>
+  </div>
+
+  <div class="card" style="margin:16px">
+    <div class="card-title">预约信息</div>
+    <div class="order-info">
+      <div class="order-row"><span class="label">就诊人</span><span class="value">张**</span></div>
+      <div class="order-row"><span class="label">就诊科室</span><span class="value">心血管内科</span></div>
+      <div class="order-row"><span class="label">就诊医生</span><span class="value">王** 主任医师</span></div>
+      <div class="order-row"><span class="label">就诊日期</span><span class="value">2026-06-11（周三）</span></div>
+      <div class="order-row"><span class="label">就诊时段</span><span class="value">09:00-09:30</span></div>
+      <div class="order-row"><span class="label">就诊地点</span><span class="value">门诊楼3楼 心内科诊区</span></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin:0 16px 12px">
+    <div class="card-title">费用信息</div>
+    <div class="order-row"><span class="label">挂号费</span><span class="value" style="color:var(--red)">¥25.00</span></div>
+    <div class="order-row"><span class="label">诊查费</span><span class="value" style="color:var(--red)">¥15.00</span></div>
+    <div style="border-top:1px solid var(--border);margin-top:8px;padding-top:8px">
+      <div class="order-row"><span class="label" style="font-weight:600">合计</span><span class="value" style="color:var(--red);font-size:18px">¥40.00</span></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin:0 16px 12px">
+    <div class="card-title">支付方式</div>
+    <div class="payment-method" style="border:none;padding:8px 0">
+      <div class="method-icon" style="background:#07C160;color:#fff">微</div>
+      <div class="method-name">微信支付</div>
+      <div class="method-check selected"></div>
+    </div>
+  </div>
+
+  <div class="btn btn-primary">确认支付 ¥40.00</div>
+</div>
+
+<!-- ==================== 当天挂号 ==================== -->
+<div class="page" id="page-today-reg">
+  <div class="sub-header">
+    <span class="back-btn" onclick="goHome()">‹</span>
+    <span class="header-title">当天挂号</span>
+  </div>
+  <div class="notice-bar">
+    <span class="notice-icon">📢</span>
+    <span>当天挂号仅限今日出诊号源，挂号成功后请按时就诊</span>
+  </div>
+  <div style="height:12px"></div>
+  <!-- Same dept list as appointment -->
+  <div class="dept-group">
+    <div class="dept-group-title">— 热门科室 —</div>
+    <div class="dept-item"><span class="dept-name">心血管内科</span><span style="font-size:12px;color:var(--primary);margin-right:8px">余号12</span><span class="dept-arrow">›</span></div>
+    <div class="dept-item"><span class="dept-name">呼吸内科</span><span style="font-size:12px;color:var(--primary);margin-right:8px">余号8</span><span class="dept-arrow">›</span></div>
+    <div class="dept-item"><span class="dept-name">消化内科</span><span style="font-size:12px;color:var(--orange);margin-right:8px">余号3</span><span class="dept-arrow">›</span></div>
+    <div class="dept-item"><span class="dept-name">骨科</span><span style="font-size:12px;color:var(--red);margin-right:8px">约满</span><span class="dept-arrow">›</span></div>
+    <div class="dept-item"><span class="dept-name">妇产科</span><span style="font-size:12px;color:var(--primary);margin-right:8px">余号15</span><span class="dept-arrow">›</span></div>
+    <div class="dept-item"><span class="dept-name">儿科</span><span style="font-size:12px;color:var(--primary);margin-right:8px">余号20</span><span class="dept-arrow">›</span></div>
+  </div>
+</div>
+
+<!-- ==================== 我的挂号 ==================== -->
+<div class="page" id="page-my-reg">
+  <div class="sub-header">
+    <span class="back-btn" onclick="goHome()">‹</span>
+    <span class="header-title">我的挂号</span>
+  </div>
+
+  <div style="display:flex;background:#fff;border-bottom:1px solid var(--border)">
+    <div style="flex:1;text-align:center;padding:12px;font-size:14px;font-weight:600;color:var(--primary);border-bottom:2px solid var(--primary)">当前预约</div>
+    <div style="flex:1;text-align:center;padding:12px;font-size:14px;color:var(--text3)">历史记录</div>
+  </div>
+
+  <div class="order-card" style="margin-top:12px">
+    <div class="order-header">
+      <span class="order-status" style="color:var(--blue)">待就诊</span>
+      <span class="order-date">2026-06-11 09:00</span>
+    </div>
+    <div class="order-info">
+      <div class="order-row"><span class="label">就诊科室</span><span class="value">心血管内科</span></div>
+      <div class="order-row"><span class="label">就诊医生</span><span class="value">王** 主任医师</span></div>
+      <div class="order-row"><span class="label">就诊时段</span><span class="value">09:00-09:30</span></div>
+      <div class="order-row"><span class="label">排队序号</span><span class="value" style="color:var(--blue)">第3号</span></div>
+      <div class="order-row"><span class="label">就诊地点</span><span class="value">门诊楼3楼 心内科3诊室</span></div>
+    </div>
+    <div class="order-footer">
+      <div class="btn btn-outline btn-small" onclick="showPage('page-visit-guide')">就诊指引</div>
+      <div class="btn btn-primary btn-small" onclick="showPage('page-checkin')">扫码签到</div>
+    </div>
+  </div>
+
+  <div class="order-card">
+    <div class="order-header">
+      <span class="order-status" style="color:var(--orange)">候诊中</span>
+      <span class="order-date">2026-06-09 14:00</span>
+    </div>
+    <div class="order-info">
+      <div class="order-row"><span class="label">就诊科室</span><span class="value">消化内科</span></div>
+      <div class="order-row"><span class="label">就诊医生</span><span class="value">赵** 副主任医师</span></div>
+      <div class="order-row"><span class="label">排队序号</span><span class="value" style="color:var(--orange)">前方还有2人</span></div>
+      <div class="order-row"><span class="label">就诊地点</span><span class="value">门诊楼2楼 消化内科5诊室</span></div>
+    </div>
+    <div class="order-footer">
+      <div class="btn btn-outline btn-small">取消预约</div>
+      <div class="btn btn-primary btn-small" onclick="showPage('page-visit-guide')">就诊指引</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 扫码签到 ==================== -->
+<div class="page" id="page-checkin">
+  <div class="sub-header">
+    <span class="back-btn" onclick="goBack()">‹</span>
+    <span class="header-title">扫码签到</span>
+  </div>
+  <div style="padding:20px;text-align:center">
+    <div style="font-size:14px;color:var(--text2);margin-bottom:20px">请扫描院内签到二维码完成签到</div>
+    <div class="scanner-area">
+      <div class="scan-line"></div>
+      <span style="font-size:36px">📷</span>
+    </div>
+    <div style="margin-top:20px;font-size:13px;color:var(--text3)">签到后将自动进入候诊排队队列</div>
+    <div class="btn btn-primary" style="width:200px;margin-top:30px">打开相机扫码</div>
+  </div>
+  <div style="padding:0 16px">
+    <div class="card">
+      <div class="card-title">二次签到</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.6">检验检查完毕后，可进行二次签到重新进入候诊队列</div>
+      <div class="btn btn-outline btn-small" style="margin-top:12px">二次签到</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 就诊指引 ==================== -->
+<div class="page" id="page-visit-guide">
+  <div class="sub-header">
+    <span class="back-btn" onclick="goBack()">‹</span>
+    <span class="header-title">就诊指引</span>
+  </div>
+
+  <div class="card" style="margin:16px">
+    <div class="card-title">📍 当前就诊信息</div>
+    <div class="order-info">
+      <div class="order-row"><span class="label">科室</span><span class="value">心血管内科</span></div>
+      <div class="order-row"><span class="label">诊室</span><span class="value">门诊楼3楼 心内科3诊室</span></div>
+      <div class="order-row"><span class="label">排队</span><span class="value" style="color:var(--blue)">前方还有2人</span></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin:0 16px 12px">
+    <div class="card-title">📋 项目执行状态</div>
+    <div class="list-item" style="padding:10px 0;border:none;margin:0">
+      <div class="item-icon icon-blue" style="margin-right:12px">🩸</div>
+      <div class="item-content">
+        <div class="item-title">血液检查 <span class="badge badge-green">已执行</span></div>
+        <div class="item-desc">检验科 2楼 · 采血窗口3</div>
+      </div>
+    </div>
+    <div class="list-item" style="padding:10px 0;border:none;margin:0">
+      <div class="item-icon icon-orange" style="margin-right:12px">💊</div>
+      <div class="item-content">
+        <div class="item-title">取药 <span class="badge badge-orange">待执行</span></div>
+        <div class="item-desc">西药房 1楼 · 取药窗口5</div>
+      </div>
+    </div>
+    <div class="list-item" style="padding:10px 0;border:none;margin:0">
+      <div class="item-icon icon-green" style="margin-right:12px">🫀</div>
+      <div class="item-content">
+        <div class="item-title">心电图检查 <span class="badge badge-gray">待执行</span></div>
+        <div class="item-desc">功能检查科 3楼 · 心电图室2</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin:0 16px 12px">
+    <div class="card-title">🗺️ 院内导航</div>
+    <div style="height:120px;background:linear-gradient(135deg,#e8f4ff,#f0f0f0);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--text3)">
+      📍 院内导航地图
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 消息中心 ==================== -->
+<div class="page" id="page-message">
+  <div class="sub-header">
+    <span class="back-btn" onclick="goHome()">‹</span>
+    <span class="header-title">消息中心</span>
+  </div>
+
+  <div style="display:flex;background:#fff;border-bottom:1px solid var(--border);overflow-x:auto">
+    <div style="flex:1;text-align:center;padding:12px;font-size:13px;font-weight:600;color:var(--primary);border-bottom:2px solid var(--primary);white-space:nowrap">全部</div>
+    <div style="flex:1;text-align:center;padding:12px;font-size:13px;color:var(--text3);white-space:nowrap">门诊提醒</div>
+    <div style="flex:1;text-align:center;padding:12px;font-size:13px;color:var(--text3);white-space:nowrap">检验检查</div>
+    <div style="flex:1;text-align:center;padding:12px;font-size:13px;color:var(--text3);white-space:nowrap">互动提醒</div>
+    <div style="flex:1;text-align:center;padding:12px;font-size:13px;color:var(--text3);white-space:nowrap">宣教提醒</div>
+  </div>
+
+  <div class="msg-item">
+    <div class="msg-icon" style="background:var(--red-light);color:var(--red)">🔔</div>
+    <div class="msg-content">
+      <div class="msg-title">停诊通知 <span class="msg-time">06-09 10:30</span></div>
+      <div class="msg-text">您预约的6月12日心血管内科刘**医生因故停诊，已为您自动退号退费，请重新预约。</div>
+    </div>
+  </div>
+  <div class="msg-item">
+    <div class="msg-icon" style="background:var(--blue-light);color:var(--blue)">📅</div>
+    <div class="msg-content">
+      <div class="msg-title">就诊提醒 <span class="msg-time">06-10 08:00</span></div>
+      <div class="msg-text">您预约了明天（6月11日）上午09:00心血管内科王**主任医师的门诊，请按时就诊。就诊地点：门诊楼3楼心内科3诊室。</div>
+    </div>
+  </div>
+  <div class="msg-item">
+    <div class="msg-icon" style="background:var(--orange-light);color:var(--orange)">💰</div>
+    <div class="msg-content">
+      <div class="msg-title">缴费提醒 <span class="msg-time">06-09 14:20</span></div>
+      <div class="msg-text">赵**医生已为您开具处方，待缴费金额¥156.50，请及时完成缴费。</div>
+    </div>
+  </div>
+  <div class="msg-item">
+    <div class="msg-icon" style="background:var(--primary-light);color:var(--primary)">📊</div>
+    <div class="msg-content">
+      <div class="msg-title">报告通知 <span class="msg-time">06-09 16:00</span></div>
+      <div class="msg-text">您的血液检查报告已出，请前往报告查询页面查看详情。</div>
+    </div>
+  </div>
+  <div class="msg-item">
+    <div class="msg-icon" style="background:var(--primary-light);color:var(--primary)">📢</div>
+    <div class="msg-content">
+      <div class="msg-title">群发通知 <span class="msg-time">06-08 09:00</span></div>
+      <div class="msg-text">关于调整门诊作息时间的通知：自6月15日起，门诊时间调整为上午8:00-12:00，下午14:00-17:30。</div>
+    </div>
+  </div>
+
+  <!-- 消息设置 -->
+  <div class="card" style="margin:16px">
+    <div class="card-title">⚙️ 消息推送设置</div>
+    <div class="list-item" style="padding:10px 0;border:none;margin:0">
+      <div class="item-content"><div class="item-title">门诊提醒</div></div>
+      <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+    </div>
+    <div class="list-item" style="padding:10px 0;border:none;margin:0">
+      <div class="item-content"><div class="item-title">检验检查提醒</div></div>
+      <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+    </div>
+    <div class="list-item" style="padding:10px 0;border:none;margin:0">
+      <div class="item-content"><div class="item-title">互动提醒</div></div>
+      <div class="toggle" onclick="this.classList.toggle('on')"></div>
+    </div>
+    <div class="list-item" style="padding:10px 0;border:none;margin:0">
+      <div class="item-content"><div class="item-title">宣教提醒</div></div>
+      <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+    </div>
+    <div class="list-item" style="padding:10px 0;border:none;margin:0">
+      <div class="item-content"><div class="item-title">群发通知</div></div>
+      <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 诊间支付 ==================== -->
+<div class="page" id="page-payment">
+  <div class="sub-header">
+    <span class="back-btn" onclick="goHome()">‹</span>
+    <span class="header-title">诊间支付</span>
+  </div>
+
+  <div style="display:flex;background:#fff;border-bottom:1px solid var(--border)">
+    <div style="flex:1;text-align:center;padding:12px;font-size:14px;font-weight:600;color:var(--primary);border-bottom:2px solid var(--primary)">待支付</div>
+    <div style="flex:1;text-align:center;padding:12px;font-size:14px;color:var(--text3)">已支付</div>
+  </div>
+
+  <div class="order-card" style="margin-top:12px">
+    <div class="order-header">
+      <span class="order-status" style="color:var(--red)">待支付</span>
+      <span class="order-date">2026-06-09 14:20</span>
+    </div>
+    <div class="order-info">
+      <div class="order-row"><span class="label">就诊科室</span><span class="value">消化内科</span></div>
+      <div class="order-row"><span class="label">就诊医生</span><span class="value">赵** 副主任医师</span></div>
+      <div class="order-row"><span class="label">费用明细</span><span class="value" style="color:var(--blue);cursor:pointer">查看详情 ›</span></div>
+      <div class="order-row"><span class="label">待支付金额</span><span class="value" style="color:var(--red);font-size:18px">¥156.50</span></div>
+    </div>
+    <div class="order-footer">
+      <div class="btn btn-primary btn-small" onclick="showPage('page-pay-detail')">立即支付</div>
+    </div>
+  </div>
+
+  <div class="order-card">
+    <div class="order-header">
+      <span class="order-status" style="color:var(--red)">待支付</span>
+      <span class="order-date">2026-06-09 10:00</span>
+    </div>
+    <div class="order-info">
+      <div class="order-row"><span class="label">就诊科室</span><span class="value">心血管内科</span></div>
+      <div class="order-row"><span class="label">就诊医生</span><span class="value">王** 主任医师</span></div>
+      <div class="order-row"><span class="label">费用明细</span><span class="value" style="color:var(--blue);cursor:pointer">查看详情 ›</span></div>
+      <div class="order-row"><span class="label">待支付金额</span><span class="value" style="color:var(--red);font-size:18px">¥328.00</span></div>
+    </div>
+    <div class="order-footer">
+      <div class="btn btn-primary btn-small" onclick="showPage('page-pay-detail')">立即支付</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 支付详情 ==================== -->
+<div class="page" id="page-pay-detail">
+  <div class="sub-header">
+    <span class="back-btn" onclick="goBack()">‹</span>
+    <span class="header-title">费用支付</span>
+  </div>
+
+  <div class="payment-amount">
+    <div class="amount-label">待支付金额</div>
+    <div class="amount-value"><small>¥</small>156.50</div>
+  </div>
+
+  <div class="card" style="margin:0 16px 12px">
+    <div class="card-title">订单详情</div>
+    <div class="order-info">
+      <div class="order-row"><span class="label">就诊人</span><span class="value">张**</span></div>
+      <div class="order-row"><span class="label">就诊科室</span><span class="value">消化内科</span></div>
+      <div class="order-row"><span class="label">开单医生</span><span class="value">赵** 副主任医师</span></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin:0 16px 12px">
+    <div class="card-title">费用明细</div>
+    <div class="fee-item"><span class="fee-name">奥美拉唑肠溶胶囊</span><span class="fee-amount">¥35.00</span></div>
+    <div class="fee-item"><span class="fee-name">铝碳酸镁片</span><span class="fee-amount">¥22.50</span></div>
+    <div class="fee-item"><span class="fee-name">血常规检查</span><span class="fee-amount">¥45.00</span></div>
+    <div class="fee-item"><span class="fee-name">肝功能检查</span><span class="fee-amount">¥54.00</span></div>
+  </div>
+
+  <div style="padding:0 16px;font-size:14px;font-weight:600;margin-bottom:8px">选择支付方式</div>
+  <div class="payment-methods" style="border-radius:12px;margin:0 16px;box-shadow:var(--shadow)">
+    <div class="payment-method">
+      <div class="method-icon" style="background:#07C160;color:#fff">微</div>
+      <div class="method-name">微信支付</div>
+      <div class="method-check selected"></div>
+    </div>
+    <div class="payment-method">
+      <div class="method-icon" style="background:#1677FF;color:#fff">支</div>
+      <div class="method-name">支付宝支付</div>
+      <div class="method-check"></div>
+    </div>
+    <div class="payment-method">
+      <div class="method-icon" style="background:#FF6B35;color:#fff">医</div>
+      <div class="method-name">医保支付</div>
+      <div class="method-check"></div>
+    </div>
+  </div>
+
+  <div class="btn btn-primary">确认支付 ¥156.50</div>
+</div>
+
+<!-- ==================== 扫处方单支付 ==================== -->
+<div class="page" id="page-scan-pay">
+  <div class="sub-header">
+    <span class="back-btn" onclick="goHome()">‹</span>
+    <span class="header-title">扫码支付</span>
+  </div>
+  <div style="padding:20px;text-align:center">
+    <div style="font-size:14px;color:var(--text2);margin-bottom:8px">扫描处方单上的二维码完成支付</div>
+    <div class="scanner-area">
+      <div class="scan-line"></div>
+      <span style="font-size:36px">📷</span>
+    </div>
+    <div style="margin-top:20px;font-size:13px;color:var(--text3)">扫码后将自动绑卡并跳转至支付页面</div>
+    <div class="btn btn-primary" style="width:200px;margin-top:30px">打开相机扫码</div>
+  </div>
+</div>
+
+<!-- ==================== 报告查询 ==================== -->
+<div class="page" id="page-report">
+  <div class="sub-header">
+    <span class="back-btn" onclick="goHome()">‹</span>
+    <span class="header-title">报告查询</span>
+  </div>
+
+  <div style="display:flex;background:#fff;border-bottom:1px solid var(--border)">
+    <div style="flex:1;text-align:center;padding:12px;font-size:14px;font-weight:600;color:var(--primary);border-bottom:2px solid var(--primary)">检验报告</div>
+    <div style="flex:1;text-align:center;padding:12px;font-size:14px;color:var(--text3)">检查报告</div>
+  </div>
+
+  <div class="report-card" style="margin-top:12px">
+    <div class="report-header">
+      <span class="report-type">血常规</span>
+      <span class="report-status badge badge-green">已出</span>
+    </div>
+    <div class="report-items">
+      <div class="report-row"><span>白细胞计数</span><span class="abnormal">12.5 ↑ 10^9/L</span></div>
+      <div class="report-row"><span>红细胞计数</span><span class="normal">4.5 10^12/L</span></div>
+      <div class="report-row"><span>血红蛋白</span><span class="normal">138 g/L</span></div>
+      <div class="report-row"><span>血小板计数</span><span class="normal">220 10^9/L</span></div>
+    </div>
+    <div style="font-size:11px;color:var(--text3);margin-top:8px">报告时间：2026-06-09 16:00 · 检验科</div>
+    <div class="btn btn-outline btn-small" style="margin-top:8px">查看完整报告</div>
+  </div>
+
+  <div class="report-card">
+    <div class="report-header">
+      <span class="report-type">肝功能</span>
+      <span class="report-status badge badge-green">已出</span>
+    </div>
+    <div class="report-items">
+      <div class="report-row"><span>谷丙转氨酶</span><span class="abnormal">65 ↑ U/L</span></div>
+      <div class="report-row"><span>谷草转氨酶</span><span class="normal">28 U/L</span></div>
+      <div class="report-row"><span>总胆红素</span><span class="normal">12.5 μmol/L</span></div>
+      <div class="report-row"><span>白蛋白</span><span class="normal">42 g/L</span></div>
+    </div>
+    <div style="font-size:11px;color:var(--text3);margin-top:8px">报告时间：2026-06-09 16:30 · 检验科</div>
+    <div class="btn btn-outline btn-small" style="margin-top:8px">查看完整报告</div>
+  </div>
+
+  <div class="report-card">
+    <div class="report-header">
+      <span class="report-type">心电图</span>
+      <span class="report-status badge badge-orange">检查中</span>
+    </div>
+    <div style="font-size:13px;color:var(--text3);padding:8px 0">检查科室：功能检查科 · 预计出报告时间：2026-06-10</div>
+  </div>
+
+  <div class="report-card">
+    <div class="report-header">
+      <span class="report-type">腹部B超</span>
+      <span class="report-status badge badge-gray">待检查</span>
+    </div>
+    <div style="font-size:13px;color:var(--text3);padding:8px 0">预约时间：2026-06-10 09:00 · 超声科</div>
+  </div>
+</div>
+
+<!-- ==================== 就诊全流程 ==================== -->
+<div class="page" id="page-visit-flow">
+  <div class="sub-header">
+    <span class="back-btn" onclick="goHome()">‹</span>
+    <span class="header-title">就诊全流程</span>
+  </div>
+
+  <div class="card" style="margin:16px">
+    <div class="card-title">👤 就诊人：张**</div>
+    <div style="font-size:13px;color:var(--text2)">心血管内科 · 王**主任医师 · 2026-06-11</div>
+  </div>
+
+  <div style="padding:0 16px">
+    <div class="flow-steps" style="flex-direction:column;gap:0;align-items:flex-start;padding:0">
+      <div style="display:flex;align-items:flex-start;gap:16px;width:100%;padding-bottom:20px">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:0">
+          <div class="step-icon done" style="width:32px;height:32px;font-size:14px">✓</div>
+          <div style="width:2px;height:40px;background:var(--primary)"></div>
+        </div>
+        <div style="flex:1">
+          <div style="font-size:14px;font-weight:600;color:var(--primary)">挂号成功</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:4px">2026-06-10 15:30 · 已缴费¥40.00</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:16px;width:100%;padding-bottom:20px">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:0">
+          <div class="step-icon current" style="width:32px;height:32px;font-size:14px">2</div>
+          <div style="width:2px;height:40px;background:var(--border)"></div>
+        </div>
+        <div style="flex:1">
+          <div style="font-size:14px;font-weight:600;color:var(--blue)">候诊排队</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:4px">前方还有3人 · 预计等待15分钟</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:16px;width:100%;padding-bottom:20px">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:0">
+          <div class="step-icon" style="width:32px;height:32px;font-size:14px;background:#F0F0F0;color:var(--text3)">3</div>
+          <div style="width:2px;height:40px;background:var(--border)"></div>
+        </div>
+        <div style="flex:1">
+          <div style="font-size:14px;font-weight:500;color:var(--text3)">诊间就诊</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:4px">门诊楼3楼 心内科3诊室</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:16px;width:100%;padding-bottom:20px">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:0">
+          <div class="step-icon" style="width:32px;height:32px;font-size:14px;background:#F0F0F0;color:var(--text3)">4</div>
+          <div style="width:2px;height:40px;background:var(--border)"></div>
+        </div>
+        <div style="flex:1">
+          <div style="font-size:14px;font-weight:500;color:var(--text3)">缴费</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:4px">等待医生开单</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:16px;width:100%;padding-bottom:20px">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:0">
+          <div class="step-icon" style="width:32px;height:32px;font-size:14px;background:#F0F0F0;color:var(--text3)">5</div>
+          <div style="width:2px;height:40px;background:var(--border)"></div>
+        </div>
+        <div style="flex:1">
+          <div style="font-size:14px;font-weight:500;color:var(--text3)">检验/检查</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:4px">待安排</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:16px;width:100%">
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <div class="step-icon" style="width:32px;height:32px;font-size:14px;background:#F0F0F0;color:var(--text3)">6</div>
+        </div>
+        <div style="flex:1">
+          <div style="font-size:14px;font-weight:500;color:var(--text3)">取药/治疗</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:4px">待安排</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 住院管理 ==================== -->
+<div class="page" id="page-inpatient">
+  <div class="sub-header">
+    <span class="back-btn" onclick="goHome()">‹</span>
+    <span class="header-title">住院管理</span>
+  </div>
+
+  <div class="inpatient-summary">
+    <div style="font-size:16px;font-weight:600;margin-bottom:12px">住院信息</div>
+    <div class="summary-row"><span class="s-label">住院号</span><span class="s-value">Z20260001</span></div>
+    <div class="summary-row"><span class="s-label">科室</span><span class="s-value">心血管内科病区</span></div>
+    <div class="summary-row"><span class="s-label">床号</span><span class="s-value">32床</span></div>
+    <div class="summary-row"><span class="s-label">入院日期</span><span class="s-value">2026-06-05</span></div>
+    <div class="summary-row"><span class="s-label">主管医生</span><span class="s-value">王** 主任医师</span></div>
+    <div class="summary-row"><span class="s-label">住院天数</span><span class="s-value" style="color:var(--blue)">4天</span></div>
+  </div>
+
+  <div class="card" style="margin:0 16px 12px">
+    <div class="card-title">💰 费用概览</div>
+    <div class="order-row"><span class="label">预交金余额</span><span class="value" style="color:var(--primary)">¥5,000.00</span></div>
+    <div class="order-row"><span class="label">已发生费用</span><span class="value" style="color:var(--red)">¥3,280.50</span></div>
+    <div class="order-row"><span class="label">今日费用</span><span class="value">¥456.00</span></div>
+    <div class="btn btn-primary btn-small" style="margin-top:12px" onclick="showPage('page-inpatient-pay')">缴纳押金</div>
+    <div class="btn btn-outline btn-small" style="margin-top:0">查看每日清单</div>
+  </div>
+
+  <div class="card" style="margin:0 16px 12px">
+    <div class="card-title">📝 入院登记</div>
+    <div style="font-size:13px;color:var(--text2)">已填写完成</div>
+    <div class="btn btn-outline btn-small" style="margin-top:8px">查看登记信息</div>
+  </div>
+
+  <div class="card" style="margin:0 16px 12px">
+    <div class="card-title">⭐ 住院评价</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:12px">对住院期间的服务进行评价</div>
+    <div class="btn btn-primary btn-small" onclick="showPage('page-eval')">去评价</div>
+  </div>
+</div>
+
+<!-- ==================== 住院押金缴纳 ==================== -->
+<div class="page" id="page-inpatient-pay">
+  <div class="sub-header">
+    <span class="back-btn" onclick="goBack()">‹</span>
+    <span class="header-title">住院押金缴纳</span>
+  </div>
+
+  <div class="payment-amount">
+    <div class="amount-label">当前预交金余额</div>
+    <div class="amount-value" style="color:var(--primary)"><small>¥</small>5,000.00</div>
+  </div>
+
+  <div style="padding:16px;font-size:14px;font-weight:600">选择充值金额</div>
+  <div class="time-slots" style="margin:0 16px 12px">
+    <div class="time-slot available">¥500</div>
+    <div class="time-slot selected">¥1,000</div>
+    <div class="time-slot available">¥2,000</div>
+    <div class="time-slot available">¥3,000</div>
+    <div class="time-slot available">¥5,000</div>
+    <div class="time-slot available">自定义</div>
+  </div>
+
+  <div class="payment-methods" style="border-radius:12px;margin:0 16px;box-shadow:var(--shadow)">
+    <div class="payment-method">
+      <div class="method-icon" style="background:#07C160;color:#fff">微</div>
+      <div class="method-name">微信支付</div>
+      <div class="method-check selected"></div>
+    </div>
+    <div class="payment-method">
+      <div class="method-icon" style="background:#1677FF;color:#fff">支</div>
+      <div class="method-name">支付宝支付</div>
+      <div class="method-check"></div>
+    </div>
+  </div>
+
+  <div class="btn btn-primary">确认充值 ¥1,000</div>
+</div>
+
+<!-- ==================== 满意度调查 ==================== -->
+<div class="page" id="page-eval">
+  <div class="sub-header">
+    <span class="back-btn" onclick="goBack()">‹</span>
+    <span class="header-title">满意度调查</span>
+  </div>
+
+  <div style="padding:16px">
+    <div style="font-size:14px;color:var(--text2);margin-bottom:16px">您的评价将帮助我们改善服务质量，感谢您的参与！</div>
+  </div>
+
+  <div class="card" style="margin:0 16px 12px">
+    <div class="eval-item">
+      <div class="eval-label">1. 您对医院环境的满意度</div>
+      <div class="stars">
+        <span class="star active">★</span><span class="star active">★</span><span class="star active">★</span><span class="star active">★</span><span class="star">★</span>
+      </div>
+    </div>
+    <div class="eval-item">
+      <div class="eval-label">2. 您对医生专业水平的满意度</div>
+      <div class="stars">
+        <span class="star active">★</span><span class="star active">★</span><span class="star active">★</span><span class="star active">★</span><span class="star active">★</span>
+      </div>
+    </div>
+    <div class="eval-item">
+      <div class="eval-label">3. 您对护士服务态度的满意度</div>
+      <div class="stars">
+        <span class="star active">★</span><span class="star active">★</span><span class="star active">★</span><span class="star">★</span><span class="star">★</span>
+      </div>
+    </div>
+    <div class="eval-item">
+      <div class="eval-label">4. 您对就诊流程的满意度</div>
+      <div class="stars">
+        <span class="star active">★</span><span class="star active">★</span><span class="star active">★</span><span class="star active">★</span><span class="star">★</span>
+      </div>
+    </div>
+    <div class="eval-item">
+      <div class="eval-label">5. 您对整体就医体验的满意度</div>
+      <div class="stars">
+        <span class="star active">★</span><span class="star active">★</span><span class="star active">★</span><span class="star">★</span><span class="star">★</span>
+      </div>
+    </div>
+    <div class="eval-item">
+      <div class="eval-label">6. 您是否愿意推荐本院给他人</div>
+      <div class="eval-options">
+        <span class="eval-option selected">非常愿意</span>
+        <span class="eval-option">愿意</span>
+        <span class="eval-option">一般</span>
+        <span class="eval-option">不愿意</span>
+      </div>
+    </div>
+    <div class="eval-item">
+      <div class="eval-label">7. 您的建议和意见（选填）</div>
+      <textarea style="width:100%;height:80px;border:1px solid var(--border);border-radius:8px;padding:10px;font-size:13px;resize:none;outline:none" placeholder="请输入您的建议..."></textarea>
+    </div>
+  </div>
+
+  <div class="btn btn-primary">提交评价</div>
+</div>
+
+<!-- ==================== 健康资讯 ==================== -->
+<div class="page" id="page-news">
+  <div class="sub-header">
+    <span class="back-btn" onclick="goHome()">‹</span>
+    <span class="header-title">健康资讯</span>
+  </div>
+
+  <div style="display:flex;background:#fff;border-bottom:1px solid var(--border)">
+    <div style="flex:1;text-align:center;padding:12px;font-size:14px;font-weight:600;color:var(--primary);border-bottom:2px solid var(--primary)">全部</div>
+    <div style="flex:1;text-align:center;padding:12px;font-size:14px;color:var(--text3)">医院动态</div>
+    <div style="flex:1;text-align:center;padding:12px;font-size:14px;color:var(--text3)">健康科普</div>
+    <div style="flex:1;text-align:center;padding:12px;font-size:14px;color:var(--text3)">通知公告</div>
+  </div>
+
+  <div class="card" style="margin:12px 16px;cursor:pointer">
+    <div style="height:140px;background:linear-gradient(135deg,#667eea,#764ba2);border-radius:8px;margin-bottom:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px">🏥 新闻配图</div>
+    <div style="font-size:15px;font-weight:600;margin-bottom:6px">我院成功开展首例机器人辅助微创心脏手术</div>
+    <div style="font-size:12px;color:var(--text3)">2026-06-08 · 医院动态 · 阅读 1,236</div>
+  </div>
+
+  <div class="card" style="margin:0 16px 12px;cursor:pointer">
+    <div style="height:140px;background:linear-gradient(135deg,#f093fb,#f5576c);border-radius:8px;margin-bottom:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px">🩺 科普配图</div>
+    <div style="font-size:15px;font-weight:600;margin-bottom:6px">夏季高温天气，这些防暑降温知识请收好</div>
+    <div style="font-size:12px;color:var(--text3)">2026-06-07 · 健康科普 · 阅读 856</div>
+  </div>
+
+  <div class="card" style="margin:0 16px 12px;cursor:pointer">
+    <div style="font-size:15px;font-weight:600;margin-bottom:6px">关于调整门诊作息时间的通知</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:6px;line-height:1.6">自2026年6月15日起，门诊时间调整为上午8:00-12:00，下午14:00-17:30...</div>
+    <div style="font-size:12px;color:var(--text3)">2026-06-06 · 通知公告 · 阅读 2,102</div>
+  </div>
+</div>
+
+<!-- ==================== 医院简介 ==================== -->
+<div class="page" id="page-about">
+  <div class="sub-header">
+    <span class="back-btn" onclick="goBack()">‹</span>
+    <span class="header-title">医院简介</span>
+  </div>
+
+  <div style="height:160px;background:linear-gradient(135deg,var(--primary),#04A34A);display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px">🏥 医院外景图</div>
+
+  <div class="card" style="margin:16px;border-radius:16px 16px 0 0;margin-top:-20px;position:relative">
+    <div style="font-size:18px;font-weight:700;margin-bottom:8px">XX市人民医院</div>
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <span class="badge badge-green">三级甲等</span>
+      <span class="badge badge-blue">综合医院</span>
+      <span class="badge badge-orange">互联网医院</span>
+    </div>
+    <div style="font-size:14px;color:var(--text2);line-height:1.8">
+      XX市人民医院始建于1950年，是一所集医疗、教学、科研、预防、保健、康复为一体的三级甲等综合医院。医院占地面积12万平方米，建筑面积20万平方米，开放床位2000张。
+    </div>
+  </div>
+
+  <div class="card" style="margin:0 16px 12px">
+    <div class="card-title">📊 医院数据</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center">
+      <div><div style="font-size:24px;font-weight:700;color:var(--primary)">2000</div><div style="font-size:12px;color:var(--text3)">开放床位</div></div>
+      <div><div style="font-size:24px;font-weight:700;color:var(--blue)">56</div><div style="font-size:12px;color:var(--text3)">临床科室</div></div>
+      <div><div style="font-size:24px;font-weight:700;color:var(--orange)">3000+</div><div style="font-size:12px;color:var(--text3)">职工人数</div></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin:0 16px 12px">
+    <div class="card-title">🏆 重点科室</div>
+    <div class="list-item" style="padding:8px 0;border:none;margin:0"><span class="dept-name">心血管内科（省级重点）</span></div>
+    <div class="list-item" style="padding:8px 0;border:none;margin:0"><span class="dept-name">神经外科（省级重点）</span></div>
+    <div class="list-item" style="padding:8px 0;border:none;margin:0"><span class="dept-name">消化内科（市级重点）</span></div>
+    <div class="list-item" style="padding:8px 0;border:none;margin:0"><span class="dept-name">骨科（市级重点）</span></div>
+  </div>
+</div>
+
+<!-- ==================== 运营数据（管理端） ==================== -->
+<div class="page" id="page-admin">
+  <div class="sub-header">
+    <span class="back-btn" onclick="goHome()">‹</span>
+    <span class="header-title">运营数据</span>
+  </div>
+
+  <div style="padding:12px 16px;font-size:14px;color:var(--text2)">数据截至 2026-06-09</div>
+
+  <div class="admin-stats">
+    <div class="stat-card">
+      <div class="stat-label">今日交易金额</div>
+      <div class="stat-value" style="color:var(--primary)">¥12.8万</div>
+      <div class="stat-change up">↑ 15.3% 较昨日</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">今日交易次数</div>
+      <div class="stat-value" style="color:var(--blue)">386</div>
+      <div class="stat-change up">↑ 8.2% 较昨日</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">今日预约挂号</div>
+      <div class="stat-value" style="color:var(--orange)">215</div>
+      <div class="stat-change down">↓ 3.1% 较昨日</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">新增用户</div>
+      <div class="stat-value" style="color:var(--red)">52</div>
+      <div class="stat-change up">↑ 22.0% 较昨日</div>
+    </div>
+  </div>
+
+  <div class="chart-area">
+    <div style="font-size:15px;font-weight:600;margin-bottom:12px">📈 交易趋势（近7日）</div>
+    <div class="chart-placeholder">交易金额与交易次数趋势图</div>
+  </div>
+
+  <div class="chart-area">
+    <div style="font-size:15px;font-weight:600;margin-bottom:12px">📊 科室挂号排行</div>
+    <div class="chart-placeholder">科室挂号数量柱状图</div>
+  </div>
+
+  <div class="chart-area">
+    <div style="font-size:15px;font-weight:600;margin-bottom:12px">⭐ 满意度统计</div>
+    <div class="chart-placeholder">满意度评分分布图</div>
+  </div>
+
+  <div class="card" style="margin:16px">
+    <div class="card-title">📋 后台管理入口</div>
+    <div class="list-item" style="padding:10px 0;border:none;margin:0">
+      <div class="item-icon icon-green" style="margin-right:12px">👥</div>
+      <div class="item-content"><div class="item-title">用户管理</div></div>
+      <div class="item-arrow">›</div>
+    </div>
+    <div class="list-item" style="padding:10px 0;border:none;margin:0">
+      <div class="item-icon icon-blue" style="margin-right:12px">🔑</div>
+      <div class="item-content"><div class="item-title">角色管理</div></div>
+      <div class="item-arrow">›</div>
+    </div>
+    <div class="list-item" style="padding:10px 0;border:none;margin:0">
+      <div class="item-icon icon-orange" style="margin-right:12px">💬</div>
+      <div class="item-content"><div class="item-title">消息管理</div></div>
+      <div class="item-arrow">›</div>
+    </div>
+    <div class="list-item" style="padding:10px 0;border:none;margin:0">
+      <div class="item-icon icon-green" style="margin-right:12px">📦</div>
+      <div class="item-content"><div class="item-title">订单管理</div></div>
+      <div class="item-arrow">›</div>
+    </div>
+    <div class="list-item" style="padding:10px 0;border:none;margin:0">
+      <div class="item-icon icon-blue" style="margin-right:12px">💳</div>
+      <div class="item-content"><div class="item-title">健康卡管理</div></div>
+      <div class="item-arrow">›</div>
+    </div>
+    <div class="list-item" style="padding:10px 0;border:none;margin:0">
+      <div class="item-icon icon-orange" style="margin-right:12px">📊</div>
+      <div class="item-content"><div class="item-title">业务数据分析</div></div>
+      <div class="item-arrow">›</div>
+    </div>
+    <div class="list-item" style="padding:10px 0;border:none;margin:0">
+      <div class="item-icon icon-red" style="margin-right:12px">🚫</div>
+      <div class="item-content"><div class="item-title">黑名单管理</div></div>
+      <div class="item-arrow">›</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 页面导航地图 ==================== -->
+<div class="page" id="page-sitemap">
+  <div class="sub-header">
+    <span class="back-btn" onclick="goHome()">‹</span>
+    <span class="header-title">原型页面导航</span>
+  </div>
+
+  <div class="sitemap">
+    <h3>🏥 医院微信公众号原型图</h3>
+    <div style="font-size:12px;color:var(--text3);text-align:center;margin-bottom:16px">共25个功能模块 · 点击进入对应页面</div>
+
+    <div style="font-size:13px;font-weight:600;color:var(--primary);margin:12px 0 8px">— 就诊人管理 —</div>
+    <div class="sitemap-grid">
+      <div class="sitemap-item" onclick="showPage('page-health-card')"><div class="sm-icon">💳</div><div class="sm-label">电子健康卡</div></div>
+      <div class="sitemap-item" onclick="showPage('page-register')"><div class="sm-icon">🪪</div><div class="sm-label">在线建卡</div></div>
+      <div class="sitemap-item" onclick="showPage('page-face-register')"><div class="sm-icon">👤</div><div class="sm-label">人脸识别建卡</div></div>
+    </div>
+
+    <div style="font-size:13px;font-weight:600;color:var(--blue);margin:12px 0 8px">— 预约挂号 —</div>
+    <div class="sitemap-grid">
+      <div class="sitemap-item" onclick="showPage('page-appointment')"><div class="sm-icon">📅</div><div class="sm-label">预约挂号</div></div>
+      <div class="sitemap-item" onclick="showPage('page-today-reg')"><div class="sm-icon">📋</div><div class="sm-label">当天挂号</div></div>
+      <div class="sitemap-item" onclick="showPage('page-my-reg')"><div class="sm-icon">🎫</div><div class="sm-label">我的挂号</div></div>
+      <div class="sitemap-item" onclick="showPage('page-time-select')"><div class="sm-icon">🕐</div><div class="sm-label">选择号源</div></div>
+      <div class="sitemap-item" onclick="showPage('page-confirm-reg')"><div class="sm-icon">✅</div><div class="sm-label">确认预约</div></div>
+      <div class="sitemap-item" onclick="showPage('page-checkin')"><div class="sm-icon">📷</div><div class="sm-label">扫码签到</div></div>
+    </div>
+
+    <div style="font-size:13px;font-weight:600;color:var(--orange);margin:12px 0 8px">— 就诊流程 —</div>
+    <div class="sitemap-grid">
+      <div class="sitemap-item" onclick="showPage('page-visit-guide')"><div class="sm-icon">📍</div><div class="sm-label">就诊指引</div></div>
+      <div class="sitemap-item" onclick="showPage('page-visit-flow')"><div class="sm-icon">🔄</div><div class="sm-label">就诊全流程</div></div>
+      <div class="sitemap-item" onclick="showPage('page-message')"><div class="sm-icon">🔔</div><div class="sm-label">消息中心</div></div>
+    </div>
+
+    <div style="font-size:13px;font-weight:600;color:var(--red);margin:12px 0 8px">— 费用支付 —</div>
+    <div class="sitemap-grid">
+      <div class="sitemap-item" onclick="showPage('page-payment')"><div class="sm-icon">💰</div><div class="sm-label">诊间支付</div></div>
+      <div class="sitemap-item" onclick="showPage('page-pay-detail')"><div class="sm-icon">💳</div><div class="sm-label">支付详情</div></div>
+      <div class="sitemap-item" onclick="showPage('page-scan-pay')"><div class="sm-icon">📷</div><div class="sm-label">扫码支付</div></div>
+    </div>
+
+    <div style="font-size:13px;font-weight:600;color:var(--primary);margin:12px 0 8px">— 报告查询 —</div>
+    <div class="sitemap-grid">
+      <div class="sitemap-item" onclick="showPage('page-report')"><div class="sm-icon">📊</div><div class="sm-label">报告查询</div></div>
+    </div>
+
+    <div style="font-size:13px;font-weight:600;color:var(--blue);margin:12px 0 8px">— 住院管理 —</div>
+    <div class="sitemap-grid">
+      <div class="sitemap-item" onclick="showPage('page-inpatient')"><div class="sm-icon">🏥</div><div class="sm-label">住院管理</div></div>
+      <div class="sitemap-item" onclick="showPage('page-inpatient-pay')"><div class="sm-icon">💰</div><div class="sm-label">押金缴纳</div></div>
+      <div class="sitemap-item" onclick="showPage('page-eval')"><div class="sm-icon">⭐</div><div class="sm-label">住院评价</div></div>
+    </div>
+
+    <div style="font-size:13px;font-weight:600;color:var(--orange);margin:12px 0 8px">— 互动空间 —</div>
+    <div class="sitemap-grid">
+      <div class="sitemap-item" onclick="showPage('page-news')"><div class="sm-icon">📰</div><div class="sm-label">健康资讯</div></div>
+      <div class="sitemap-item" onclick="showPage('page-about')"><div class="sm-icon">🏥</div><div class="sm-label">医院简介</div></div>
+      <div class="sitemap-item" onclick="showPage('page-admin')"><div class="sm-icon">📊</div><div class="sm-label">运营数据</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 底部TabBar ==================== -->
+<div class="tab-bar" id="tabBar">
+  <div class="tab-item active" onclick="switchTab('home')">
+    <span class="tab-icon">🏠</span>
+    <span class="tab-label">首页</span>
+  </div>
+  <div class="tab-item" onclick="switchTab('appointment')">
+    <span class="tab-icon">📅</span>
+    <span class="tab-label">挂号</span>
+  </div>
+  <div class="tab-item" onclick="switchTab('payment')">
+    <span class="tab-icon">💰</span>
+    <span class="tab-label">支付</span>
+  </div>
+  <div class="tab-item" onclick="switchTab('report')">
+    <span class="tab-icon">📊</span>
+    <span class="tab-label">报告</span>
+  </div>
+  <div class="tab-item" onclick="switchTab('sitemap')">
+    <span class="tab-icon">🗺️</span>
+    <span class="tab-label">导航</span>
+  </div>
+</div>
+
+<script>
+var pageHistory = ['page-home'];
+
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+  document.getElementById(pageId).classList.add('active');
+  pageHistory.push(pageId);
+  window.scrollTo(0, 0);
+}
+
+function goBack() {
+  if (pageHistory.length > 1) {
+    pageHistory.pop();
+    var prev = pageHistory[pageHistory.length - 1];
+    document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+    document.getElementById(prev).classList.add('active');
+  }
+  window.scrollTo(0, 0);
+}
+
+function goHome() {
+  pageHistory = ['page-home'];
+  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+  document.getElementById('page-home').classList.add('active');
+  updateTabBar('home');
+  window.scrollTo(0, 0);
+}
+
+function switchTab(tab) {
+  var tabMap = {
+    'home': 'page-home',
+    'appointment': 'page-appointment',
+    'payment': 'page-payment',
+    'report': 'page-report',
+    'sitemap': 'page-sitemap'
+  };
+  pageHistory = [tabMap[tab]];
+  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+  document.getElementById(tabMap[tab]).classList.add('active');
+  updateTabBar(tab);
+  window.scrollTo(0, 0);
+}
+
+function updateTabBar(active) {
+  var tabs = document.querySelectorAll('.tab-item');
+  var tabNames = ['home', 'appointment', 'payment', 'report', 'sitemap'];
+  tabs.forEach(function(t, i) {
+    t.classList.toggle('active', tabNames[i] === active);
+  });
+}
+
+// Banner auto slide
+var slideIndex = 0;
+var slides = document.querySelectorAll('#bannerSlides .slide');
+var dots = document.querySelectorAll('.banner-dots span');
+setInterval(function() {
+  slideIndex = (slideIndex + 1) % slides.length;
+  document.getElementById('bannerSlides').style.transform = 'translateX(-' + (slideIndex * 100) + '%)';
+  dots.forEach(function(d, i) { d.classList.toggle('active', i === slideIndex); });
+}, 3000);
+
+// Star rating interaction
+document.querySelectorAll('.stars').forEach(function(stars) {
+  stars.querySelectorAll('.star').forEach(function(star, idx) {
+    star.addEventListener('click', function() {
+      stars.querySelectorAll('.star').forEach(function(s, i) {
+        s.classList.toggle('active', i <= idx);
+      });
+    });
+  });
+});
+
+// Eval option interaction
+document.querySelectorAll('.eval-options').forEach(function(opts) {
+  opts.querySelectorAll('.eval-option').forEach(function(opt) {
+    opt.addEventListener('click', function() {
+      opts.querySelectorAll('.eval-option').forEach(function(o) { o.classList.remove('selected'); });
+      opt.classList.add('selected');
+    });
+  });
+});
+
+// Time slot interaction
+document.querySelectorAll('.time-slots').forEach(function(slots) {
+  slots.querySelectorAll('.time-slot:not(.full)').forEach(function(slot) {
+    slot.addEventListener('click', function() {
+      slots.querySelectorAll('.time-slot').forEach(function(s) { s.classList.remove('selected'); });
+      slot.classList.add('selected');
+    });
+  });
+});
+
+// Date selector interaction
+document.querySelectorAll('.date-item').forEach(function(item) {
+  item.addEventListener('click', function() {
+    document.querySelectorAll('.date-item').forEach(function(d) { d.classList.remove('active'); });
+    item.classList.add('active');
+  });
+});
+
+// Payment method interaction
+document.querySelectorAll('.payment-methods').forEach(function(methods) {
+  methods.querySelectorAll('.payment-method').forEach(function(method) {
+    method.addEventListener('click', function() {
+      methods.querySelectorAll('.method-check').forEach(function(c) { c.classList.remove('selected'); });
+      method.querySelector('.method-check').classList.add('selected');
+    });
+  });
+});
+</script>
+</body>
+</html>
